@@ -33,13 +33,26 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 
-// Health check
+// Health check (works even before DB connection so Vercel deploys can be probed quickly)
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     service: 'MediCare Clinic Management API',
     timestamp: new Date().toISOString(),
+    dbConfigured: Boolean(process.env.MONGO_URI),
   });
+});
+
+// Ensure MongoDB is connected for all API routes (supports serverless cold starts)
+app.use('/api', async (_req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      message: 'Database connection failed. Please check MONGO_URI configuration.',
+    });
+  }
 });
 
 // Routes
@@ -60,10 +73,16 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`MediCare API server running on http://localhost:${PORT}`);
-  });
-});
+if (require.main === module) {
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`MediCare API server running on http://localhost:${PORT}`);
+      });
+    })
+    .catch(() => {
+      process.exit(1);
+    });
+}
 
 module.exports = app;
