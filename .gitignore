@@ -12,6 +12,7 @@ frontend/.env.local
 # Build outputs
 frontend/dist/
 dist/
+.vercel/
 
 # Logs
 *.log
@@ -22,3 +23,5 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+.vercel

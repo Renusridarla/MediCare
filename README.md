@@ -192,28 +192,19 @@ All seeded accounts use password: **`Password123!`**
 
 ---
 
-## Deployment (Vercel + Render/Railway)
+## Live Deployment
 
-### 1. Database — MongoDB Atlas
-1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Add your database user and allow network access (`0.0.0.0/0` for testing or your host's IP).
-3. Copy your connection string (`MONGO_URI`).
+- **Production URL (Vercel Services — Vite + Express):** https://medicare-clinic-two.vercel.app
+- **API Health Check:** https://medicare-clinic-two.vercel.app/api/health
 
-### 2. Backend — Render / Railway
-- **Root Directory:** `backend`
-- **Build Command:** `npm install`
-- **Start Command:** `npm start`
-- **Environment Variables:** `PORT`, `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://your-app.vercel.app`
-- Run `npm run seed` once against your Atlas URI if you want demo accounts in production.
+> **Important:** Add `MONGO_URI` (MongoDB Atlas connection string) and `JWT_SECRET` in **Vercel Project Settings → Environment Variables** and redeploy so database-backed features (login, doctors, appointments, consultations) connect to MongoDB Atlas.
 
-### 3. Frontend — Vercel
-- Import `https://github.com/Renusridarla/MediCare` in [Vercel](https://vercel.com/).
-- **Root Directory:** `frontend`
-- **Framework Preset:** Vite
-- **Build Command:** `npm run build`
-- **Output Directory:** `dist`
-- **Environment Variable:** `VITE_API_URL=https://your-backend-url.onrender.com/api`
-- `frontend/vercel.json` is already configured for React Router SPA rewrites.
+### How It's Configured
+Root `vercel.json` uses **Vercel Services** to host both:
+- `frontend/` (Vite React SPA)
+- `backend/` (Express API mounted under `/api/*`)
+
+on the same domain (no separate backend host or CORS issues required).
 
 ---
 
@@ -227,5 +218,6 @@ All seeded accounts use password: **`Password123!`**
 - [x] Seed script with demo accounts (`backend/seed/seed.js`)
 - [x] GitHub repository ([Renusridarla/MediCare](https://github.com/Renusridarla/MediCare))
 - [x] `README.md` with installation instructions
+- [x] Deployed on Vercel ([medicare-clinic-two.vercel.app](https://medicare-clinic-two.vercel.app))
+- [ ] Add `MONGO_URI` & `JWT_SECRET` env vars in Vercel + seed Atlas DB
 - [ ] Screenshots of the completed application
-- [ ] Deployed application URL (optional)
