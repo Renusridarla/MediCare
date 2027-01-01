@@ -1,0 +1,389 @@
+{
+  "info": {
+    "_postman_id": "a7d1e490-6b4c-4c32-89ab-medicareclinic01",
+    "name": "MediCare Mini Clinic Management API",
+    "description": "Complete REST API collection for the MediCare Mini Clinic Management System. Run Login first to auto-populate the {{token}} variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "appointmentId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Authentication",
+      "item": [
+        {
+          "name": "Register Patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);",
+                  "if (json.user && json.user.patientId) pm.collectionVariables.set('patientId', json.user.patientId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Riya Kapoor\",\n  \"email\": \"riya.kapoor@example.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+91 98765 11111\",\n  \"dateOfBirth\": \"1996-04-12\",\n  \"gender\": \"female\",\n  \"bloodGroup\": \"B+\",\n  \"address\": \"Pune\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@medicare.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login (Doctor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);",
+                  "if (json.user && json.user.doctorId) pm.collectionVariables.set('doctorId', json.user.doctorId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ananya.sharma@medicare.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login (Patient)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('token', json.token);",
+                  "if (json.user && json.user.patientId) pm.collectionVariables.set('patientId', json.user.patientId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.patel@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Doctors",
+      "item": [
+        {
+          "name": "List Active Doctors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.doctors && json.doctors.length > 0) pm.collectionVariables.set('doctorId', json.doctors[0]._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "Get Doctor by ID",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors/{{doctorId}}"
+          }
+        },
+        {
+          "name": "Create Doctor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Meera Kulkarni\",\n  \"email\": \"meera.kulkarni@medicare.com\",\n  \"password\": \"Password123!\",\n  \"phone\": \"+91 98765 00009\",\n  \"department\": \"Neurology\",\n  \"specialization\": \"Clinical Neurologist\",\n  \"qualifications\": \"MBBS, MD, DM (Neurology)\",\n  \"experienceYears\": 11,\n  \"consultationFee\": 900,\n  \"bio\": \"Specialist in migraine and neurological diagnostics.\"\n}"
+            },
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "Update Doctor (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultationFee\": 850\n}"
+            },
+            "url": "{{baseUrl}}/doctors/{{doctorId}}"
+          }
+        },
+        {
+          "name": "Toggle Doctor Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Patients",
+      "item": [
+        {
+          "name": "Get My Profile (Patient)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients/me"
+          }
+        },
+        {
+          "name": "Update My Profile (Patient)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 91234 56789\",\n  \"medicalHistory\": \"No known drug allergies\"\n}"
+            },
+            "url": "{{baseUrl}}/patients/me"
+          }
+        },
+        {
+          "name": "List Patients (Admin / Doctor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.patients && json.patients.length > 0) pm.collectionVariables.set('patientId', json.patients[0]._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        {
+          "name": "Get Patient Record by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients/{{patientId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Appointments",
+      "item": [
+        {
+          "name": "Check Doctor Availability",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/appointments/availability?doctorId={{doctorId}}&date=2027-01-15",
+              "host": ["{{baseUrl}}"],
+              "path": ["appointments", "availability"],
+              "query": [
+                { "key": "doctorId", "value": "{{doctorId}}" },
+                { "key": "date", "value": "2027-01-15" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Book Appointment (Patient)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.appointment && json.appointment._id) pm.collectionVariables.set('appointmentId', json.appointment._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"appointmentDate\": \"2027-01-15\",\n  \"appointmentTime\": \"11:30 AM\",\n  \"reason\": \"General Consultation\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "List Appointments (Role-Scoped)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Approve Appointment (Doctor / Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/status"
+          }
+        },
+        {
+          "name": "Cancel Appointment (Patient / Admin)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Consultations",
+      "item": [
+        {
+          "name": "Record / Update Consultation (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": \"{{appointmentId}}\",\n  \"diagnosis\": \"Mild tension headache\",\n  \"notes\": \"Recommended hydration, eye rest, and ergonomic posture adjustments.\",\n  \"vitals\": {\n    \"bloodPressure\": \"118/78 mmHg\",\n    \"temperature\": \"98.4°F\",\n    \"pulse\": \"72 bpm\",\n    \"weight\": \"70 kg\"\n  },\n  \"prescription\": [\n    {\n      \"medicine\": \"Paracetamol (Demo)\",\n      \"dosage\": \"500 mg\",\n      \"frequency\": \"As needed\",\n      \"duration\": \"3 days\",\n      \"instructions\": \"After food\"\n    }\n  ],\n  \"followUpDate\": \"2027-01-29\"\n}"
+            },
+            "url": "{{baseUrl}}/consultations"
+          }
+        },
+        {
+          "name": "List Consultations (Role-Scoped)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/consultations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Dashboards",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/admin"
+          }
+        },
+        {
+          "name": "Doctor Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/doctor"
+          }
+        },
+        {
+          "name": "Patient Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/patient"
+          }
+        }
+      ]
+    }
+  ]
+}
