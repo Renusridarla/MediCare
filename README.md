@@ -192,6 +192,31 @@ All seeded accounts use password: **`Password123!`**
 
 ---
 
+## Deployment (Vercel + Render/Railway)
+
+### 1. Database — MongoDB Atlas
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas).
+2. Add your database user and allow network access (`0.0.0.0/0` for testing or your host's IP).
+3. Copy your connection string (`MONGO_URI`).
+
+### 2. Backend — Render / Railway
+- **Root Directory:** `backend`
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Environment Variables:** `PORT`, `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://your-app.vercel.app`
+- Run `npm run seed` once against your Atlas URI if you want demo accounts in production.
+
+### 3. Frontend — Vercel
+- Import `https://github.com/Renusridarla/MediCare` in [Vercel](https://vercel.com/).
+- **Root Directory:** `frontend`
+- **Framework Preset:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **Environment Variable:** `VITE_API_URL=https://your-backend-url.onrender.com/api`
+- `frontend/vercel.json` is already configured for React Router SPA rewrites.
+
+---
+
 ## Submission Checklist
 
 - [x] Complete React + Tailwind frontend source code
